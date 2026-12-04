@@ -11,6 +11,7 @@ struct GLFWwindow;
 namespace graphics::internal {
 
 struct Context {
+
 	VkPhysicalDevice physical_device;
 	VkDevice device;
 
@@ -28,6 +29,7 @@ struct Context {
 struct FrameData {
 	VkFramebuffer framebuffer;
 	VkCommandBuffer command_buffer;
+	bool retry = false;
 };
 
 extern Context context;
@@ -40,4 +42,4 @@ void resize(uint32_t width, uint32_t height);
 FrameData prepare();
 void submitAndPresent();
 
-} // namespace graphics::internal
+}

@@ -1,5 +1,5 @@
 #include <cstdint>
-#include <climits>
+#include <cstdlib>
 
 #include <iostream>
 
@@ -17,14 +17,17 @@ namespace {
 constexpr int32_t default_window_width = 1280;
 constexpr int32_t default_window_height = 720;
 
-constexpr char default_window_title[] = "Vulkan Starter App";
+constexpr char default_window_title[] = "CG Lab 2 - Camera and Lighting";
 
 GLFWwindow* glfw_window;
 
-} // namespace
+}
 
+// Окно и общую графику создаём один раз; update/render выполняем в цикле.
 int main() {
+
 	int status = EXIT_SUCCESS;
+	double previous_frame_time = 0.0;
 
 	if (!glfwInit()) {
 		std::cerr << "Failed to initialize GLFW\n";
@@ -72,25 +75,62 @@ int main() {
 		goto err_application_init;
 	}
 
+	previous_frame_time = glfwGetTime();
 	while (!glfwWindowShouldClose(glfw_window)) {
+
 		const double time = glfwGetTime();
+		const double delta_seconds = time - previous_frame_time;
+		previous_frame_time = time;
 
 		glfwPollEvents();
+
+		if (glfwWindowShouldClose(glfw_window)) {
+			break;
+		}
+		int framebuffer_width = 0;
+		int framebuffer_height = 0;
+		glfwGetFramebufferSize(glfw_window, &framebuffer_width, &framebuffer_height);
+		// При сворачивании не рисуем в нулевую/недоступную область окна.
+		if (glfwGetWindowAttrib(glfw_window, GLFW_ICONIFIED) ||
+			framebuffer_width <= 0 || framebuffer_height <= 0) {
+			// Освобождаем захваченную мышь; внутри processInput эта ветка
+			// завершается до обращения к ImGui, чей кадр ещё не начат.
+			application::processInput(glfw_window, 0.0);
+			glfwWaitEventsTimeout(0.1);
+			continue;
+		}
+
 		ImGui_ImplGlfw_NewFrame();
 
 		ImGui::NewFrame();
+
 		application::update(time);
+
 		ImGui::Render();
+		// После обработки панели знаем, занят ли ввод её полем. Меняем камеру
+		// до render(): новая матрица попадёт в буфер уже для текущей картинки.
+		application::processInput(glfw_window, delta_seconds);
 
 		graphics::internal::FrameData fd = graphics::internal::prepare();
-		application::render(fd);
+
+		if (fd.retry) {
+			glfwWaitEventsTimeout(0.01);
+			continue;
+		}
+
+		if (!application::render(fd)) {
+			status = EXIT_FAILURE;
+			break;
+		}
+
 		graphics::internal::submitAndPresent();
 	}
-
 	application::shutdown();
 err_application_init:
+
 	graphics::internal::shutdown();
 err_graphics_init:
+
 	ImGui_ImplGlfw_Shutdown();
 err_imgui_glfw_init:
 	ImGui::DestroyContext();
@@ -99,5 +139,5 @@ err_imgui_init:
 err_null_window:
 	glfwTerminate();
 
-	return 0;
+	return status;
 }

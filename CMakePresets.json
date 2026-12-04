@@ -1,47 +1,42 @@
 {
-	"version": 2,
-	"configurePresets": [
-		{
-			"name": "common",
-			"hidden": true,
-			"generator": "Ninja",
-			"cacheVariables": {}
-		},
-		{
-			"name": "debug",
-			"inherits": "common",
-			"binaryDir": "build-debug",
-			"cacheVariables": {
-				"CMAKE_BUILD_TYPE": "Debug"
-			}
-		},
-		{
-			"name": "release",
-			"inherits": "common",
-			"binaryDir": "build-release",
-			"cacheVariables": {
-				"CMAKE_BUILD_TYPE": "Release"
-			}
-		},
-		{
-			"name": "msvc-debug",
-			"inherits": "debug",
-			"generator": "Visual Studio 17 2022"
-		},
-		{
-			"name": "msvc-release",
-			"inherits": "release",
-			"generator": "Visual Studio 17 2022"
-		},
-		{
-			"name": "mingw-debug",
-			"inherits": "debug",
-			"generator": "MinGW Makefiles"
-		},
-		{
-			"name": "mingw-release",
-			"inherits": "release",
-			"generator": "MinGW Makefiles"
-		}
-	]
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "common",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "lab1",
+      "inherits": "common",
+      "binaryDir": "${sourceDir}/build-lab1",
+      "cacheVariables": { "LAB": "1" }
+    },
+    {
+      "name": "lab2",
+      "inherits": "common",
+      "binaryDir": "${sourceDir}/build-lab2",
+      "cacheVariables": { "LAB": "2" }
+    },
+    {
+      "name": "lab3",
+      "inherits": "common",
+      "binaryDir": "${sourceDir}/build-lab3",
+      "cacheVariables": { "LAB": "3" }
+    },
+    {
+      "name": "lab4",
+      "inherits": "common",
+      "binaryDir": "${sourceDir}/build-lab4",
+      "cacheVariables": { "LAB": "4" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "lab1", "configurePreset": "lab1" },
+    { "name": "lab2", "configurePreset": "lab2" },
+    { "name": "lab3", "configurePreset": "lab3" },
+    { "name": "lab4", "configurePreset": "lab4" }
+  ]
 }
